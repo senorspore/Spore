@@ -60,7 +60,7 @@ void main() {
       final queue = BalanceLruPriorityQueue(maxTotalBlocks: 2);
       expect(queue.enqueue(_block('first', 'a', 1, 20)), isTrue);
       expect(queue.enqueue(_block('second', 'b', 1, 10)), isTrue);
-      expect(queue.enqueue(_block('tie', 'c', 1, 10)), isFalse);
+      expect(queue.enqueue(_block('tie', 'c', 1, 20)), isFalse);
 
       expect(queue.enqueue(_block('higher', 'd', 4, 0)), isTrue);
       expect(queue.length, 2);
