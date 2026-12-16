@@ -154,37 +154,42 @@ jobs:
           SPORE_HUNT_KEY_ALIAS: ${{ secrets.SPORE_HUNT_KEY_ALIAS }}
         run: |
           set -euo pipefail
+          export LC_ALL=C
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
           test -n "$apksigner"
 
-          wallet_expected_cert="$RUNNER_TEMP/spore-wallet-release-cert.der"
-          keytool -exportcert \
-            -alias "$SPORE_KEY_ALIAS" \
+          wallet_expected_sha="$(keytool -list -v \
             -keystore apps/spore_wallet/android/app/spore-release.jks \
             -storepass "$SPORE_KEYSTORE_PASSWORD" \
-            -file "$wallet_expected_cert"
-          wallet_expected_sha="$(sha256sum "$wallet_expected_cert" | cut -d ' ' -f 1)"
+            -alias "$SPORE_KEY_ALIAS" |
+            awk '/SHA-?256:/ {sub(/^.*SHA-?256:[[:space:]]*/, ""); print; exit}' |
+            tr -d ':' |
+            tr '[:upper:]' '[:lower:]')"
           wallet_signer_output="$("$apksigner" verify --print-certs \
             apps/spore_wallet/build/app/outputs/flutter-apk/app-release.apk)"
           wallet_actual_sha="$(printf '%s\n' "$wallet_signer_output" |
-            awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+            awk '/certificate SHA-256 digest:/ {sub(/^.*certificate SHA-256 digest:[[:space:]]*/, ""); print; exit}' |
+            tr -d ':' |
+            tr '[:upper:]' '[:lower:]')"
 
           if [[ -z "$wallet_actual_sha" || "$wallet_actual_sha" != "$wallet_expected_sha" ]]; then
             echo "Wallet APK signature does not match the configured wallet keystore." >&2
             exit 1
           fi
 
-          hunt_expected_cert="$RUNNER_TEMP/spore-hunt-release-cert.der"
-          keytool -exportcert \
-            -alias "$SPORE_HUNT_KEY_ALIAS" \
+          hunt_expected_sha="$(keytool -list -v \
             -keystore apps/spore_hunt/android/app/spore-hunt-release.jks \
             -storepass "$SPORE_HUNT_KEYSTORE_PASSWORD" \
-            -file "$hunt_expected_cert"
-          hunt_expected_sha="$(sha256sum "$hunt_expected_cert" | cut -d ' ' -f 1)"
+            -alias "$SPORE_HUNT_KEY_ALIAS" |
+            awk '/SHA-?256:/ {sub(/^.*SHA-?256:[[:space:]]*/, ""); print; exit}' |
+            tr -d ':' |
+            tr '[:upper:]' '[:lower:]')"
           hunt_signer_output="$("$apksigner" verify --print-certs \
             apps/spore_hunt/build/app/outputs/flutter-apk/app-release.apk)"
           hunt_actual_sha="$(printf '%s\n' "$hunt_signer_output" |
-            awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+            awk '/certificate SHA-256 digest:/ {sub(/^.*certificate SHA-256 digest:[[:space:]]*/, ""); print; exit}' |
+            tr -d ':' |
+            tr '[:upper:]' '[:lower:]')"
 
           if [[ -z "$hunt_actual_sha" || "$hunt_actual_sha" != "$hunt_expected_sha" ]]; then
             echo "Hunt APK signature does not match the configured Hunt keystore." >&2

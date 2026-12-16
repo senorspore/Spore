@@ -55,7 +55,11 @@ android {
 
     buildTypes {
         release {
-            if (System.getenv("CI")?.equalsIgnoreCase("true") && !hasValidReleaseKeystore) {
+            if (System.getenv("CI") == "true" &&
+                !signingConfigs.release.storeFile?.exists()) {
+                throw new GradleException("Missing Hunt release keystore file in CI")
+            }
+            if (System.getenv("CI") == "true" && !hasValidReleaseKeystore) {
                 throw new GradleException("Missing or invalid Hunt release keystore in CI")
             }
             if (keystorePropertiesFile.exists() && !hasValidReleaseKeystore) {
