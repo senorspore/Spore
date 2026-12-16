@@ -3,7 +3,7 @@ name: Release Offline APKs
 on:
   push:
     tags:
-      - "v*"
+      - "v[0-9]*.[0-9]*.[0-9]*"
 
 permissions:
   contents: write
@@ -30,15 +30,14 @@ jobs:
           cache: true
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
 
       - uses: android-actions/setup-ndk@v1
         with:
           ndk-version: "26.3.11579264"
 
-      - name: Install cargo-ndk
-        run: |
-          cargo install cargo-ndk
-          rustup target add aarch64-linux-android
+      - uses: taiki-e/install-action@cargo-ndk
 
       - name: Compile spore_pow for arm64-v8a
         working-directory: native/spore_pow
@@ -56,24 +55,54 @@ jobs:
           SPORE_KEY_ALIAS: ${{ secrets.SPORE_KEY_ALIAS }}
           SPORE_KEY_PASSWORD: ${{ secrets.SPORE_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           test -n "$SPORE_KEYSTORE_BASE64"
           test -n "$SPORE_KEYSTORE_PASSWORD"
           test -n "$SPORE_KEY_ALIAS"
           test -n "$SPORE_KEY_PASSWORD"
 
           mkdir -p apps/spore_wallet/android/app
-          printf '%s' "$SPORE_KEYSTORE_BASE64" | base64 --decode \
+          printf '%s' "$SPORE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode \
             > apps/spore_wallet/android/app/spore-release.jks
 
+          # Gradle file() resolves relative to android/app, where the keystore lives.
           cat > apps/spore_wallet/android/key.properties <<EOF
-          storeFile=app/spore-release.jks
+          storeFile=spore-release.jks
           storePassword=$SPORE_KEYSTORE_PASSWORD
           keyAlias=$SPORE_KEY_ALIAS
           keyPassword=$SPORE_KEY_PASSWORD
           EOF
 
-      - name: Create missing Hunt Android scaffold
-        run: flutter create --platforms=android --org org.spore apps/spore_hunt
+      - name: Create missing Flutter Android scaffolding
+        shell: bash
+        run: |
+          set -euo pipefail
+          scaffold_root="$(mktemp -d)"
+          trap 'rm -rf "$scaffold_root"' EXIT
+
+          for app in spore_wallet spore_hunt; do
+            flutter create \
+              --platforms=android \
+              --org org.spore \
+              --project-name "$app" \
+              "$scaffold_root/$app"
+
+            mkdir -p "apps/$app/android"
+            cp -rn "$scaffold_root/$app/android/." "apps/$app/android/"
+            mkdir -p "apps/$app/lib"
+            if [[ ! -f "apps/$app/lib/main.dart" ]]; then
+              cp "$scaffold_root/$app/lib/main.dart" "apps/$app/lib/main.dart"
+            fi
+          done
+
+      - name: Validate release tag format
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Expected a semantic version tag such as v1.2.3; got: $RELEASE_TAG" >&2
+            exit 1
+          fi
 
       - name: Resolve Flutter dependencies
         run: |
