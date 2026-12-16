@@ -1,9 +1,0 @@
-**/key.properties
-**/*.jks
-**/*.keystore
-**/*.jks.b64
-**/build/
-**/.gradle/
-**/.dart_tool/
-**/local.properties
-**/target/
