@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spore — Find Spores on the Radio</title>
+  <title>Spore — Offline Cryptocurrency Over Radio</title>
   <style>
     :root {
       --paper: #F7F3EC;
@@ -38,11 +38,7 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3, h4, .brand-name {
-      letter-spacing: -0.025em;
-      margin: 0;
-      color: var(--ink);
-    }
+    h1, h2, h3, h4, .brand-name { letter-spacing: -0.025em; margin: 0; color: var(--ink); }
     code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     a { color: inherit; text-decoration: none; }
     .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
@@ -58,7 +54,6 @@
     .brand-name { font-size: 1.2rem; font-weight: 800; }
     .nav-links { display: flex; gap: 22px; font-size: 0.92rem; font-weight: 600; color: var(--ink-muted); }
     .nav-links a:hover { color: var(--red); }
-    .header-actions { display: flex; gap: 8px; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -70,7 +65,6 @@
     .btn-primary:hover { background: var(--red-hover); transform: translateY(-1px); }
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--plum); }
     .btn-secondary:hover { background: var(--lavender-soft); transform: translateY(-1px); }
-    .btn-plum { background: var(--plum); color: var(--surface); }
     .btn-sm { padding: 8px 13px; font-size: 0.84rem; border-radius: 10px; }
 
     .hero { padding: 54px 0 64px; border-bottom: 1px solid var(--line); }
@@ -125,35 +119,6 @@
     .section-head h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.12; margin-bottom: 12px; font-weight: 800; }
     .section-head p { margin: 0; color: var(--ink-muted); font-size: 1rem; }
 
-    .pipeline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .pipe-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
-    .pipe-num { width: 32px; height: 32px; border-radius: 10px; background: var(--lavender-soft); color: var(--plum); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-    .pipe-card p { margin: 0; color: var(--ink-muted); font-size: 0.94rem; }
-    .callout-strip {
-      margin-top: 22px; background: var(--ochre-soft); border: 1.5px solid var(--ochre);
-      border-radius: var(--radius-md); padding: 16px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-    }
-
-    .hunt-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
-    .flat-map-shell { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 10px; }
-    .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; }
-    .map-legend { display: flex; align-items: center; gap: 12px; color: var(--ink-muted); }
-    .swatch-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-    .flat-map-canvas { width: 100%; height: 340px; border-radius: 16px; background: #ECE6DA; border: 1px solid #D9D0C1; overflow: hidden; }
-    .flat-map-svg { width: 100%; height: 100%; display: block; }
-    .catch-node { cursor: pointer; }
-    .catch-pulse { animation: sporePulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes sporePulse {
-      0% { transform: scale(0.95); opacity: 0.75; }
-      70% { transform: scale(1.75); opacity: 0; }
-      100% { transform: scale(1.75); opacity: 0; }
-    }
-    .hunt-sidebar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .catch-readout { background: var(--paper); border-radius: var(--radius-md); padding: 14px; }
-    .catch-amount { font-size: 1.75rem; font-weight: 800; color: var(--red); margin: 4px 0; }
-    .engine-rules { margin: 0; padding-left: 18px; color: var(--ink-muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 7px; }
-
     .explainer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .explainer-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); }
     .explainer-card h3 { margin-bottom: 8px; }
@@ -164,19 +129,38 @@
     .block-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin-bottom: 7px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
     .block-chip:last-child { margin-bottom: 0; }
 
-    .brand-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
-    .scale-strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 22px; }
-    .scale-item { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink-muted); }
-    .palette-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .swatch-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 0.74rem; }
-    .swatch-color { height: 52px; }
-    .swatch-meta { padding: 8px; }
+    .pipeline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .pipe-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+    .pipe-num { width: 32px; height: 32px; border-radius: 10px; background: var(--lavender-soft); color: var(--plum); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .pipe-card p { margin: 0; color: var(--ink-muted); font-size: 0.94rem; }
 
-    .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-    .download-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .download-card.featured { border-color: var(--red); }
+    .download-card { background: var(--surface); border: 1.5px solid var(--red); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-md); margin-top: 24px; }
     .app-badge-row { display: flex; align-items: center; gap: 14px; }
-    .apk-meta { font-size: 0.8rem; color: var(--ink-muted); background: var(--paper); padding: 10px 12px; border-radius: 10px; }
+
+    .callout-strip {
+      margin-bottom: 22px; background: var(--ochre-soft); border: 1.5px solid var(--ochre);
+      border-radius: var(--radius-md); padding: 16px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+
+    .hunt-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
+    .flat-map-shell { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 10px; }
+    .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; }
+    .map-legend { display: flex; align-items: center; gap: 12px; color: var(--ink-muted); }
+    .swatch-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    .flat-map-canvas { width: 100%; height: 280px; border-radius: 16px; background: #ECE6DA; border: 1px solid #D9D0C1; overflow: hidden; }
+    .flat-map-svg { width: 100%; height: 100%; display: block; }
+    .catch-node { cursor: pointer; }
+    .catch-pulse { animation: sporePulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes sporePulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .hunt-sidebar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .catch-readout { background: var(--paper); border-radius: var(--radius-md); padding: 14px; }
+    .catch-amount { font-size: 1.65rem; font-weight: 800; color: var(--red); margin: 4px 0; }
+    .engine-rules { margin: 0; padding-left: 18px; color: var(--ink-muted); font-size: 0.88rem; display: flex; flex-direction: column; gap: 6px; }
 
     .repo-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
     .repo-table th, .repo-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
@@ -188,9 +172,8 @@
     .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 
     @media (max-width: 880px) {
-      .hero-grid, .hunt-layout, .brand-grid, .download-grid, .pipeline-grid, .explainer-grid, .lattice-diagram { grid-template-columns: 1fr; }
+      .hero-grid, .hunt-layout, .pipeline-grid, .explainer-grid, .lattice-diagram { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .palette-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -217,36 +200,33 @@
         <span class="brand-name">Spore</span>
       </a>
       <nav class="nav-links">
-        <a href="#pipeline">Pipeline</a>
-        <a href="#hunt">Spore Hunt</a>
-        <a href="#how-it-works">Block-Lattice</a>
-        <a href="#downloads">Download APKs</a>
+        <a href="#how-it-works">How Spore Works</a>
+        <a href="#wallet">Spore Wallet</a>
+        <a href="#distribution">Distribution</a>
+        <a href="#protocol">Open Source</a>
       </nav>
-      <div class="header-actions">
-        <a class="btn btn-secondary btn-sm" href="#downloads">Hunt APK</a>
-        <a class="btn btn-primary btn-sm" href="#downloads">Spore APK</a>
-      </div>
+      <a class="btn btn-primary btn-sm" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Get Spore APK</a>
     </div>
   </header>
 
   <main id="top">
+    <!-- 1. HERO: Spore — The Offline Radio Cryptocurrency -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-kicker">Off-Grid LoRa Radio Currency</div>
+          <div class="hero-kicker">Offline Radio Cryptocurrency</div>
           <h1>Find Spores on the radio.</h1>
           <p class="hero-lead">
-            <strong>Spore</strong> is a lightweight mobile wallet—built from an audited open-source wallet design (forked from Natrium)—engineered to run <strong>exclusively off-grid over LoRa mesh radios</strong>. Zero internet. Zero fees. Instant 218-byte radio transfers, plus built-in mesh messaging on the same pocket radio.
+            <strong>Spore</strong> is an open-source, feeless digital currency engineered to work <strong>100% offline over LoRa radio</strong>. No internet connection, no cell towers, and no transaction fees—every transfer fits inside a single radio packet.
           </p>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore APK</a>
-            <a class="btn btn-secondary" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore Hunt APK</a>
-            <a class="btn btn-plum" href="#hunt">Try Flat Hunt Map</a>
+            <a class="btn btn-primary" href="#wallet">Explore Spore Wallet</a>
+            <a class="btn btn-secondary" href="#how-it-works">How Spore Works</a>
           </div>
           <div class="hero-facts">
             <div><div class="fact-val">0.00 fee</div><div class="fact-lbl">Feeless block-lattice transfers</div></div>
-            <div><div class="fact-val">≤ 233 bytes</div><div class="fact-lbl">Fits one LoRa PRIVATE_APP frame</div></div>
-            <div><div class="fact-val">No internet</div><div class="fact-lbl">CI-audited zero INTERNET permission</div></div>
+            <div><div class="fact-val">≤ 233 bytes</div><div class="fact-lbl">Fits one LoRa radio frame</div></div>
+            <div><div class="fact-val">100% offline</div><div class="fact-lbl">No internet or cell service needed</div></div>
           </div>
         </div>
 
@@ -254,8 +234,8 @@
           <div class="phone-chassis">
             <div class="phone-screen">
               <div class="phone-status">
-                <span>9:41 · No Cell</span>
-                <span class="radio-chip">LoRa BLE · Ch 256</span>
+                <span>9:41 · No Internet</span>
+                <span class="radio-chip">LoRa BLE · Radio Only</span>
               </div>
               <div class="phone-header">
                 <div class="phone-app-title">
@@ -286,52 +266,115 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="pipeline">
+    <!-- 2. CORE CRYPTO EXPLAINER: Block-Lattice over Radio -->
+    <section class="section section-alt" id="how-it-works">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">The Two-App Pipeline</div>
-          <h2>From a walk in the park to off-grid radio money.</h2>
-          <p>100% of Spore's initial 100,000,000 supply is distributed through a real-world Easter egg hunt on public land—no presales, no mining farms, no internet accounts.</p>
+          <div class="section-kicker">How Spore Works</div>
+          <h2>Feeless block-lattice money, engineered for radio waves.</h2>
+          <p>Spore adapts the lightweight block-lattice architecture pioneered by Nano—giving every account its own personal chain—and compresses every state update to fit in a single LoRa radio packet.</p>
         </div>
-        <div class="pipeline-grid">
-          <article class="pipe-card">
-            <span class="pipe-num">1</span>
-            <h3>Catch in Spore Hunt</h3>
-            <p>Install the standalone <strong>Spore Hunt</strong> app. Open a fast, minimalistic flat map and collect frequent, small-amount geo-catches placed strictly in parks, plazas, and public trails.</p>
+        <div class="explainer-grid">
+          <article class="explainer-card">
+            <h3>Every account has its own chain</h3>
+            <p>Instead of competing for space in one global blockchain, each user maintains their own tiny account chain. Sending Spore only requires signing your next state block—no miners, no block wait times, and no global internet sync.</p>
           </article>
-          <article class="pipe-card">
-            <span class="pipe-num">2</span>
-            <h3>Connect to Spore to Claim</h3>
-            <p>Spore Hunt never holds your private keys. Tap <strong>Claim in Spore</strong> to hand off each catch directly into your <strong>Spore</strong> wallet.</p>
+          <article class="explainer-card">
+            <h3>Zero fees, forever</h3>
+            <p>A lightweight, sub-second client Proof-of-Work protects the mesh from spam without charging fees. Send 5.00 SPORE over the air and the recipient receives the full 5.00 SPORE.</p>
           </article>
-          <article class="pipe-card">
-            <span class="pipe-num">3</span>
-            <h3>Spend &amp; Chat Off-Grid</h3>
-            <p>Pair your phone over Bluetooth to a pocket LoRa radio running open-source mesh firmware (Meshtastic). Send feeless payments and message neighbors on the same link.</p>
+          <article class="explainer-card">
+            <h3>Built for 233-byte LoRa hops</h3>
+            <p>Transactions travel over open-source LoRa mesh radios (Meshtastic) across valleys, neighborhoods, and trails—completely independent of Wi-Fi, cell towers, or payment processors.</p>
+          </article>
+          <article class="explainer-card">
+            <h3>Fixed 100M supply, zero inflation</h3>
+            <p>Total supply is strictly capped at 100,000,000 SPORE. No mining emissions, no staking inflation, and a hard-coded sunset once initial distribution completes.</p>
           </article>
         </div>
-        <div class="callout-strip">
-          <div><strong>Important: Spore Hunt is a separate download, and you must connect it to the Spore app to claim your rewards.</strong> Install both APKs below so every geo-catch lands straight in your off-grid wallet.</div>
-          <a class="btn btn-primary btn-sm" href="#downloads">Get Both APKs</a>
+        <div class="lattice-diagram">
+          <div class="chain-col">
+            <div class="chain-title">Maya's Account Chain</div>
+            <div class="block-chip"><span>#11 Prev Frontier</span><strong class="mono">24.50</strong></div>
+            <div class="block-chip"><span>#12 Send → Sam</span><strong class="mono">-2.00</strong></div>
+            <div class="block-chip"><span>Signed State Block</span><strong class="mono">≤ 233 B</strong></div>
+          </div>
+          <div class="chain-col">
+            <div class="chain-title">LoRa Radio Hop (No Internet)</div>
+            <div class="block-chip"><span>Pocket Node (915 MHz)</span><strong class="mono">-88 dBm</strong></div>
+            <div class="block-chip"><span>Ridge Solar Relay</span><strong class="mono">2 hops</strong></div>
+            <div class="block-chip"><span>43-byte Frontier Sync</span><strong class="mono">0 fees</strong></div>
+          </div>
+          <div class="chain-col">
+            <div class="chain-title">Sam's Account Chain</div>
+            <div class="block-chip"><span>#04 Prev Frontier</span><strong class="mono">18.00</strong></div>
+            <div class="block-chip"><span>#05 Receive ← Maya</span><strong class="mono">+2.00</strong></div>
+            <div class="block-chip"><span>Final Balance</span><strong class="mono">20.00</strong></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="hunt">
+    <!-- 3. SPORE WALLET SPOTLIGHT -->
+    <section class="section" id="wallet">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">100% Gamified Distribution · Spore Hunt</div>
-          <h2>Frequent small geo-catches on public land only.</h2>
-          <p>Inspired by real-world map exploration (like Pokémon GO), stripped down to a crisp, battery-friendly flat map. Tap any pulsing catch below and claim it straight into the Spore phone preview above.</p>
+          <div class="section-kicker">The Spore Mobile App</div>
+          <h2>A fast, radio-only wallet built for everyday off-grid use.</h2>
+          <p>Forked from a clean, audited open-source wallet design (Natrium) and stripped of every internet dependency—<strong>Spore</strong> pairs over Bluetooth to your pocket LoRa radio and handles payments, mesh chat, and node radar in one app.</p>
+        </div>
+        <div class="pipeline-grid">
+          <article class="pipe-card">
+            <span class="pipe-num">1</span>
+            <h3>Zero Internet Permission</h3>
+            <p>CI-audited Android manifest with no <code class="mono">INTERNET</code> permission. Your keys stay on-device and transactions only leave your phone over Bluetooth to your LoRa radio.</p>
+          </article>
+          <article class="pipe-card">
+            <span class="pipe-num">2</span>
+            <h3>Wallet + Mesh Chat Together</h3>
+            <p>Because BLE links one app to your pocket radio at a time, Spore includes clean LoRa text messaging and Radio Radar right beside your balance—while keeping payments isolated.</p>
+          </article>
+          <article class="pipe-card">
+            <span class="pipe-num">3</span>
+            <h3>Tap-to-Pay &amp; Merchant POS</h3>
+            <p>Instant local balance updates, tap-to-hide privacy mode, NFC HCE tap-to-pay, and a built-in Cashier Register mode for markets and off-grid merchants.</p>
+          </article>
+        </div>
+        <div class="download-card">
+          <div class="app-badge-row" style="justify-content:space-between; flex-wrap:wrap;">
+            <div class="app-badge-row">
+              <svg width="52" height="52"><use href="#spore-mark"/></svg>
+              <div>
+                <h3>Spore App (Android APK)</h3>
+                <div class="fact-lbl">Off-grid block-lattice wallet · BLE LoRa · Mesh Chat · CI-audited 0 internet permissions</div>
+              </div>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore APK</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MINOR SECTION: Initial Distribution Only (Spore Hunt) -->
+    <section class="section section-alt" id="distribution">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Initial Coin Distribution · Temporary</div>
+          <h2>Fair distribution via Spore Hunt.</h2>
+          <p>Instead of presales or mining farms, Spore's initial supply is distributed through a lightweight, real-world Easter egg hunt on public land (inspired by Pokémon GO)—then cleanly retired once 100% of coins are claimed.</p>
+        </div>
+        <div class="callout-strip">
+          <div><strong>Distribution-only companion:</strong> <strong>Spore Hunt</strong> is a separate download used solely to collect initial public-land drops—you must connect it to the <strong>Spore</strong> wallet app to claim your rewards.</div>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore Hunt APK</a>
         </div>
         <div class="hunt-layout">
           <div class="flat-map-shell">
             <div class="map-toolbar">
-              <strong>Live Flat Map Preview · Public Parks &amp; Trails</strong>
+              <strong>Flat Public-Land Map Preview</strong>
               <div class="map-legend">
                 <span><span class="swatch-dot" style="background:#B5CEBE"></span>Public Land</span>
                 <span><span class="swatch-dot" style="background:#7E2429"></span>Geo-Catch</span>
-                <span><span class="swatch-dot" style="background:#D4963B"></span>Rare Trail</span>
+                <span><span class="swatch-dot" style="background:#D4963B"></span>Trail</span>
               </div>
             </div>
             <div class="flat-map-canvas">
@@ -357,152 +400,41 @@
           </div>
           <aside class="hunt-sidebar">
             <div>
-              <div class="section-kicker" style="margin-bottom:6px;">Selected Catch</div>
+              <div class="section-kicker" style="margin-bottom:6px;">Sample Catch</div>
               <div class="catch-readout">
                 <div class="fact-lbl" id="catch-area">Meadow Park · Urban Park</div>
                 <div class="catch-amount" id="catch-amount">+2.40 SPORE</div>
                 <div class="fact-lbl" id="catch-meta">Drop #104 · Sprout Tier · Verified Public Land</div>
               </div>
-              <button class="btn btn-primary" id="claim-in-spore-btn" type="button" style="width:100%; margin-top:12px;">Claim in Spore App →</button>
+              <button class="btn btn-primary" id="claim-in-spore-btn" type="button" style="width:100%; margin-top:12px;">Claim in Spore Wallet ↑</button>
             </div>
-            <div>
-              <h3 style="font-size:1rem; margin-bottom:8px;">Modular Earth Drop Engine</h3>
-              <ul class="engine-rules">
-                <li><strong>Population-weighted:</strong> Earth render model scales frequent small catches to populated public areas while rewarding trails.</li>
-                <li><strong>Strict public-land filter:</strong> Private lots, water, highways, and restricted zones are hard-excluded.</li>
-                <li><strong>Cleanly strippable:</strong> Isolated in <code class="mono">tools/geo_pipeline</code> &amp; <code class="mono">apps/spore_hunt</code> for removal after sunset.</li>
-              </ul>
-            </div>
+            <ul class="engine-rules">
+              <li><strong>Public land only:</strong> Parks, plazas, and trails—private lots, water, and roads excluded.</li>
+              <li><strong>Cleanly strippable:</strong> Isolated in <code class="mono">tools/geo_pipeline</code> &amp; <code class="mono">apps/spore_hunt</code> for removal after sunset.</li>
+            </ul>
           </aside>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="how-it-works">
+    <!-- 5. OPEN SOURCE REPOSITORY OVERVIEW -->
+    <section class="section" id="protocol">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">How Spore Works</div>
-          <h2>Feeless block-lattice money, shrunk to fit one radio wave.</h2>
-          <p>Spore uses the clean block-lattice architecture pioneered by Nano—giving every account its own personal chain—compressed to fit inside a single 233-byte LoRa radio packet.</p>
+          <div class="section-kicker">Open Source Architecture</div>
+          <h2>Permanent radio core, strippable distribution.</h2>
+          <p>Core protocol and wallet packages stay lightweight and offline-audited forever; distribution tools are cleanly decoupled for sunset.</p>
         </div>
-        <div class="explainer-grid">
-          <article class="explainer-card">
-            <h3>Every account has its own chain</h3>
-            <p>Your Spore app maintains its own lightweight account chain. Sending coins only requires signing your next state block—no miners, no block intervals, and no global congestion.</p>
-          </article>
-          <article class="explainer-card">
-            <h3>Zero fees, down to the last microspore</h3>
-            <p>A tiny sub-second client Proof-of-Work stamps each block against spam, so 5.00 SPORE sent is always 5.00 SPORE received.</p>
-          </article>
-          <article class="explainer-card">
-            <h3>Fixed 100M supply, zero inflation</h3>
-            <p>Supply is strictly capped and sunset-guarded. Once the final drop is claimed, the distribution pipeline is stripped and supply never changes.</p>
-          </article>
-          <article class="explainer-card">
-            <h3>Wallet + Mesh Chat on one BLE radio</h3>
-            <p>Because BLE pairs one phone app to your pocket LoRa node at a time, Spore integrates clean mesh messaging and Radio Radar beside your wallet—with zero internet permissions.</p>
-          </article>
-        </div>
-        <div class="lattice-diagram">
-          <div class="chain-col">
-            <div class="chain-title">Maya's Account Chain</div>
-            <div class="block-chip"><span>#11 Open (Hunt Claim)</span><strong class="mono">+4.50</strong></div>
-            <div class="block-chip"><span>#12 Send → Sam</span><strong class="mono">-2.00</strong></div>
-            <div class="block-chip"><span>≤ 233 B · Ed25519 + PoW</span><strong class="mono">Ch 256</strong></div>
-          </div>
-          <div class="chain-col">
-            <div class="chain-title">LoRa Radio Hop (No Internet)</div>
-            <div class="block-chip"><span>Pocket Node (915 MHz)</span><strong class="mono">-88 dBm</strong></div>
-            <div class="block-chip"><span>Ridge Solar Relay</span><strong class="mono">2 hops</strong></div>
-            <div class="block-chip"><span>43-byte Frontier Sync</span><strong class="mono">0 drift</strong></div>
-          </div>
-          <div class="chain-col">
-            <div class="chain-title">Sam's Account Chain</div>
-            <div class="block-chip"><span>#04 Prev Frontier</span><strong class="mono">18.00</strong></div>
-            <div class="block-chip"><span>#05 Receive ← Maya</span><strong class="mono">+2.00</strong></div>
-            <div class="block-chip"><span>Final Balance</span><strong class="mono">20.00</strong></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="identity">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Coin &amp; App Identity</div>
-          <h2>One wavy mycelium mark, built from 16px to coin relief.</h2>
-          <p>A grounded mushroom silhouette with outward wavy mycelium roots that double as radio waves—minimal bold geometry that stays razor-sharp at every size.</p>
-        </div>
-        <div class="brand-grid">
-          <div class="scale-strip">
-            <div class="scale-item"><svg width="16" height="16"><use href="#spore-mark"/></svg><span class="mono">16px</span></div>
-            <div class="scale-item"><svg width="32" height="32"><use href="#spore-mark"/></svg><span class="mono">32px</span></div>
-            <div class="scale-item"><svg width="64" height="64"><use href="#spore-mark"/></svg><span class="mono">64px</span></div>
-            <div class="scale-item"><svg width="108" height="108"><use href="#spore-mark"/></svg><span class="mono">Coin Mark</span></div>
-          </div>
-          <div class="palette-row">
-            <div class="swatch-card"><div class="swatch-color" style="background:#7E2429"></div><div class="swatch-meta"><strong>Matte Red</strong><div class="mono">#7E2429</div></div></div>
-            <div class="swatch-card"><div class="swatch-color" style="background:#C8B2E8"></div><div class="swatch-meta"><strong>Pastel Lilac</strong><div class="mono">#C8B2E8</div></div></div>
-            <div class="swatch-card"><div class="swatch-color" style="background:#56345C"></div><div class="swatch-meta"><strong>Dusty Plum</strong><div class="mono">#56345C</div></div></div>
-            <div class="swatch-card"><div class="swatch-color" style="background:#D4963B"></div><div class="swatch-meta"><strong>Warm Ochre</strong><div class="mono">#D4963B</div></div></div>
-            <div class="swatch-card"><div class="swatch-color" style="background:#5A826C"></div><div class="swatch-meta"><strong>Trail Sage</strong><div class="mono">#5A826C</div></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="downloads">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Direct Android Releases</div>
-          <h2>Download Spore and Spore Hunt.</h2>
-          <p>Install both signed APKs on Android 8.0+. Start with <strong>Spore</strong> so your wallet is ready to receive every catch from <strong>Spore Hunt</strong>.</p>
-        </div>
-        <div class="download-grid">
-          <article class="download-card featured">
-            <div>
-              <div class="app-badge-row">
-                <svg width="50" height="50"><use href="#spore-mark"/></svg>
-                <div>
-                  <h3>Spore <span style="font-weight:500; font-size:0.88rem; color:var(--red);">· Required Wallet</span></h3>
-                  <div class="fact-lbl">Off-grid block-lattice wallet + LoRa Mesh Chat + Radio Radar</div>
-                </div>
-              </div>
-              <p style="color:var(--ink-muted); margin:14px 0;">Zero internet permission. Pairs exclusively via BLE to your LoRa radio and receives geo-catch claims from Spore Hunt.</p>
-              <div class="apk-meta mono">Built &amp; signed via GitHub Actions (release-offline-apks.yml)<br/>CI-verified: 0 INTERNET permissions</div>
-            </div>
-            <a class="btn btn-primary" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore APK (GitHub Releases)</a>
-          </article>
-          <article class="download-card">
-            <div>
-              <div class="app-badge-row">
-                <div style="width:50px; height:50px; border-radius:50%; background:#56345C; display:flex; align-items:center; justify-content:center; border:2px solid #D4963B;">
-                  <svg width="36" height="36"><use href="#spore-mark"/></svg>
-                </div>
-                <div>
-                  <h3>Spore Hunt <span style="font-weight:500; font-size:0.88rem; color:var(--plum);">· Standalone Game</span></h3>
-                  <div class="fact-lbl">Minimalistic flat-map geo-catcher for public-land drops</div>
-                </div>
-              </div>
-              <p style="color:var(--ink-muted); margin:14px 0;">Walk parks, plazas, and trails to capture frequent small drops using offline <code class="mono">.sporepack</code> maps. Connects directly to <strong>Spore</strong> to claim rewards.</p>
-              <div class="apk-meta mono">Built &amp; signed via GitHub Actions (release-offline-apks.yml)<br/>CI-verified: 0 INTERNET permissions</div>
-            </div>
-            <a class="btn btn-secondary" href="https://github.com/senorspore/Spore/releases/latest" target="_blank" rel="noopener">Download Spore Hunt APK (GitHub Releases)</a>
-          </article>
-        </div>
-
-        <div style="margin-top:28px;">
-          <table class="repo-table">
-            <thead><tr><th>Directory</th><th>Role</th><th>Lifecycle</th></tr></thead>
-            <tbody>
-              <tr><td class="mono">packages/spore_protocol</td><td>Wire codecs (≤ 233 B), Balance-LRU queue, SunsetGuard</td><td><span class="tag-core">Permanent</span></td></tr>
-              <tr><td class="mono">native/spore_pow</td><td>Rust Blake2b-64 anti-spam proof-of-work library</td><td><span class="tag-core">Permanent</span></td></tr>
-              <tr><td class="mono">apps/spore_wallet</td><td>Spore mobile app (BLE LoRa, NFC HCE, POS Register, SQLite)</td><td><span class="tag-core">Permanent</span></td></tr>
-              <tr><td class="mono">tools/geo_pipeline</td><td>Offline .sporepack bundler (PMTiles + H3 Res-9 public-land grid)</td><td><span class="tag-strip">Strippable</span></td></tr>
-              <tr><td class="mono">apps/spore_hunt</td><td>Standalone Spore Hunt geo-catcher Android app</td><td><span class="tag-strip">Strippable</span></td></tr>
-            </tbody>
-          </table>
-        </div>
+        <table class="repo-table">
+          <thead><tr><th>Directory</th><th>Role</th><th>Lifecycle</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">packages/spore_protocol</td><td>Wire codecs (≤ 233 B), Balance-LRU queue, SunsetGuard</td><td><span class="tag-core">Permanent</span></td></tr>
+            <tr><td class="mono">native/spore_pow</td><td>Rust Blake2b-64 anti-spam proof-of-work library</td><td><span class="tag-core">Permanent</span></td></tr>
+            <tr><td class="mono">apps/spore_wallet</td><td>Spore mobile wallet (BLE LoRa, NFC HCE, POS Register, SQLite)</td><td><span class="tag-core">Permanent</span></td></tr>
+            <tr><td class="mono">tools/geo_pipeline</td><td>Offline .sporepack bundler (PMTiles + H3 Res-9 public-land grid)</td><td><span class="tag-strip">Strippable</span></td></tr>
+            <tr><td class="mono">apps/spore_hunt</td><td>Standalone distribution Hunt app</td><td><span class="tag-strip">Strippable</span></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -510,7 +442,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="brand-link"><svg width="24" height="24"><use href="#spore-mark"/></svg><strong>Spore</strong> · Find Spores on the radio.</div>
-      <div>Open-source · Feeless · ≤ 233-byte LoRa block-lattice · PortNum 256</div>
+      <div>Open-source · Feeless · Offline LoRa Block-Lattice Currency</div>
     </div>
   </footer>
 
@@ -518,14 +450,14 @@
     (() => {
       let balance = 142.50, hidden = false, currentTab = 'activity';
       const activityItems = [
-        { title: 'Hunt Claim · Meadow Park', meta: 'Drop #098 · spore://claim', amt: '+4.50', pos: true },
-        { title: 'Trail Coffee · Maya', meta: '2 hops · -91 dBm · 0 fee', amt: '-3.20', pos: false },
-        { title: 'Hunt Claim · River Greenway', meta: 'Drop #091 · spore://claim', amt: '+2.80', pos: true },
+        { title: 'LoRa Receive · Maya', meta: '2 hops · -91 dBm · 0 fee', amt: '+4.50', pos: true },
+        { title: 'Trail Coffee · Sam', meta: 'Direct · -84 dBm · 0 fee', amt: '-3.20', pos: false },
+        { title: 'Hunt Claim · Meadow Park', meta: 'Initial distribution drop', amt: '+2.80', pos: true },
       ];
       const chatItems = [
         { title: 'RidgeRelay-04', meta: 'LoRa Ch 0 · 2m ago · -86 dBm', amt: 'Solar 94%', pos: true },
-        { title: 'Maya · Trailhead', meta: 'Just caught 3.3 SPORE by the footbridge!', amt: '1 hop', pos: true },
-        { title: 'Sam · Meadow', meta: 'Confirming 0-fee coffee block on Ch 256', amt: 'Direct', pos: true },
+        { title: 'Maya · Trailhead', meta: 'Clear LoRa link across the valley!', amt: '1 hop', pos: true },
+        { title: 'Sam · Market', meta: 'Confirming 0-fee coffee block on Ch 256', amt: 'Direct', pos: true },
       ];
       const radarItems = [
         { title: 'Pocket LoRa Node (BLE)', meta: '915 MHz · PRIVATE_APP Ch 256', amt: 'Linked', pos: true },
@@ -609,15 +541,15 @@
         catchAmountEl.textContent = d.claimed ? `Claimed (+${d.amount.toFixed(2)} SPORE)` : `+${d.amount.toFixed(2)} SPORE`;
         catchMetaEl.textContent = `Drop #${d.id} · ${d.tier} Tier · Verified Public Land`;
         claimBtn.disabled = d.claimed;
-        claimBtn.textContent = d.claimed ? 'Already Claimed in Spore ✓' : 'Claim in Spore App →';
+        claimBtn.textContent = d.claimed ? 'Already Claimed in Spore ✓' : 'Claim in Spore Wallet ↑';
       }
       claimBtn.addEventListener('click', () => {
         if (selectedDrop.claimed) return;
         selectedDrop.claimed = true;
         balance += selectedDrop.amount;
-        activityItems.unshift({ title: `Hunt Claim · ${selectedDrop.area}`, meta: `Drop #${selectedDrop.id} · spore://claim`, amt: `+${selectedDrop.amount.toFixed(2)}`, pos: true });
+        activityItems.unshift({ title: `Hunt Claim · ${selectedDrop.area}`, meta: `Initial distribution drop #${selectedDrop.id}`, amt: `+${selectedDrop.amount.toFixed(2)}`, pos: true });
         currentTab = 'activity'; syncTabs(); renderBalance(); renderFeed(); updateCatchCard(); renderHuntMap();
-        toastEl.textContent = `Claimed +${selectedDrop.amount.toFixed(2)} SPORE from ${selectedDrop.area} via spore://claim`;
+        toastEl.textContent = `Claimed +${selectedDrop.amount.toFixed(2)} SPORE from ${selectedDrop.area}`;
         toastEl.classList.add('show');
         setTimeout(() => toastEl.classList.remove('show'), 4500);
       });
