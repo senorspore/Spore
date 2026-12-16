@@ -15,9 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: dart-lang/setup-dart@v1
+      - name: Build native proof of work library
+        run: cargo build --release --manifest-path native/spore_pow/Cargo.toml
       - name: Test protocol package
         working-directory: packages/spore_protocol
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/native/spore_pow/target/release
         run: |
           dart pub get
           dart test
