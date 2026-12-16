@@ -11,13 +11,30 @@ import '../local_ledger_database.dart';
 import '../nfc/spore_nfc_hce_service.dart';
 import 'cashier_lock_controller.dart';
 
-/// Offline POS register with cashier lock, NFC/QR checkout, and CSV export.
+/// Offline quick-tap catalog item for fast counter checkout.
+class PosCatalogItem {
+  final String id;
+  final String name;
+  final BigInt priceRaw;
+
+  const PosCatalogItem({
+    required this.id,
+    required this.name,
+    required this.priceRaw,
+  });
+}
+
+enum _PosInputMode { items, keypad }
+
+/// Offline POS register with cashier lock, quick-item catalog & cart,
+/// NFC/QR checkout, and CSV export.
 class PosRegisterScreen extends StatefulWidget {
   final String merchantAddress;
   final String merchantAccountHex;
   final LocalLedgerDatabase ledgerDb;
   final SporeNfcHceService nfcHceService;
   final CashierLockController lockController;
+  final List<PosCatalogItem>? initialCatalog;
 
   const PosRegisterScreen({
     super.key,
@@ -26,6 +43,7 @@ class PosRegisterScreen extends StatefulWidget {
     required this.ledgerDb,
     required this.nfcHceService,
     required this.lockController,
+    this.initialCatalog,
   });
 
   @override
@@ -34,6 +52,10 @@ class PosRegisterScreen extends StatefulWidget {
 
 class _PosRegisterScreenState extends State<PosRegisterScreen> {
   final TextEditingController _prefixController = TextEditingController();
+  late final List<PosCatalogItem> _catalog;
+  final Map<String, int> _cart = <String, int>{};
+
+  _PosInputMode _mode = _PosInputMode.items;
   String _amountDigits = '';
   bool _nfcReady = false;
   int _shiftStartMs = DateTime.now().millisecondsSinceEpoch;
@@ -41,6 +63,17 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   @override
   void initState() {
     super.initState();
+    _catalog = List<PosCatalogItem>.from(
+      widget.initialCatalog ??
+          [
+            PosCatalogItem(id: 'coffee', name: 'Coffee', priceRaw: BigInt.from(5)),
+            PosCatalogItem(id: 'tea', name: 'Herbal Tea', priceRaw: BigInt.from(4)),
+            PosCatalogItem(id: 'pastry', name: 'Pastry', priceRaw: BigInt.from(6)),
+            PosCatalogItem(id: 'water', name: 'Water', priceRaw: BigInt.from(2)),
+            PosCatalogItem(id: 'snack', name: 'Trail Pack', priceRaw: BigInt.from(8)),
+            PosCatalogItem(id: 'combo', name: 'Combo', priceRaw: BigInt.from(12)),
+          ],
+    );
     _prefixController.text = widget.lockController.storePrefix;
     widget.lockController.addListener(_onLockStateChanged);
     _checkNfcSupport();
@@ -70,8 +103,51 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
     }
   }
 
+  BigInt get _cartTotal {
+    var sum = BigInt.zero;
+    for (final item in _catalog) {
+      final qty = _cart[item.id] ?? 0;
+      if (qty > 0) {
+        sum += item.priceRaw * BigInt.from(qty);
+      }
+    }
+    return sum;
+  }
+
+  int get _cartItemCount =>
+      _cart.values.fold<int>(0, (acc, qty) => acc + qty);
+
+  BigInt get _keypadTotal => BigInt.tryParse(_amountDigits) ?? BigInt.zero;
+
+  BigInt get _effectiveTotal =>
+      _mode == _PosInputMode.items ? _cartTotal : _keypadTotal;
+
+  void _addCatalogItem(PosCatalogItem item) {
+    setState(() {
+      _cart[item.id] = (_cart[item.id] ?? 0) + 1;
+    });
+  }
+
+  void _decrementCatalogItem(String itemId) {
+    setState(() {
+      final current = _cart[itemId] ?? 0;
+      if (current <= 1) {
+        _cart.remove(itemId);
+      } else {
+        _cart[itemId] = current - 1;
+      }
+    });
+  }
+
+  void _clearActiveOrder() {
+    setState(() {
+      _cart.clear();
+      _amountDigits = '';
+    });
+  }
+
+  // Cashiers CAN ring up sales while Cashier Lock is active.
   void _onKeypadTap(String key) {
-    if (widget.lockController.isLocked) return;
     setState(() {
       if (key == 'C') {
         _amountDigits = '';
@@ -84,6 +160,77 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
       } else if (_amountDigits.length < 18) {
         _amountDigits += key;
       }
+    });
+  }
+
+  Future<void> _showAddCatalogItemDialog() async {
+    if (widget.lockController.isLocked) return;
+    final nameCtrl = TextEditingController();
+    final priceCtrl = TextEditingController();
+
+    final created = await showDialog<PosCatalogItem>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Add Quick Item'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Item Name',
+                border: OutlineInputBorder(),
+              ),
+              textCapitalization: TextCapitalization.words,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: priceCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Price (SPORE)',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final name = nameCtrl.text.trim();
+              final price = BigInt.tryParse(priceCtrl.text.trim());
+              if (name.isEmpty || price == null || price <= BigInt.zero) return;
+              Navigator.of(ctx).pop(
+                PosCatalogItem(
+                  id: 'item_${DateTime.now().microsecondsSinceEpoch}',
+                  name: name,
+                  priceRaw: price,
+                ),
+              );
+            },
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+
+    nameCtrl.dispose();
+    priceCtrl.dispose();
+
+    if (created != null && mounted) {
+      setState(() => _catalog.add(created));
+    }
+  }
+
+  void _removeCatalogItem(PosCatalogItem item) {
+    if (widget.lockController.isLocked) return;
+    setState(() {
+      _catalog.removeWhere((e) => e.id == item.id);
+      _cart.remove(item.id);
     });
   }
 
@@ -121,10 +268,10 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
     );
   }
 
+  // Cashiers CAN run NFC/QR checkout while Cashier Lock is active.
   Future<void> _startCheckout() async {
-    if (widget.lockController.isLocked) return;
-    final amount = BigInt.tryParse(_amountDigits);
-    if (amount == null || amount <= BigInt.zero) return;
+    final amount = _effectiveTotal;
+    if (amount <= BigInt.zero) return;
 
     final request = SporePaymentRequest(
       recipientAddress: widget.merchantAddress,
@@ -163,7 +310,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
 
     if (paid == true && mounted) {
       widget.lockController.advanceOrderCounter();
-      setState(() => _amountDigits = '');
+      _clearActiveOrder();
     }
   }
 
@@ -171,7 +318,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   Widget build(BuildContext context) {
     final locked = widget.lockController.isLocked;
     final currentNote = widget.lockController.formatCurrentOrderNote();
-    final parsedAmount = BigInt.tryParse(_amountDigits) ?? BigInt.zero;
+    final total = _effectiveTotal;
 
     return PopScope(
       canPop: !locked,
@@ -180,6 +327,12 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
           automaticallyImplyLeading: !locked,
           title: Text(locked ? 'POS Locked • Cashier Mode' : 'Spore POS Register'),
           actions: [
+            if (!locked && _mode == _PosInputMode.items)
+              IconButton(
+                tooltip: 'Add Catalog Item',
+                icon: const Icon(Icons.add_box_outlined),
+                onPressed: _showAddCatalogItemDialog,
+              ),
             if (!locked)
               IconButton(
                 tooltip: 'Export Shift CSV',
@@ -220,74 +373,87 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 20,
+                    vertical: 16,
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        _nfcReady ? 'NFC HCE + QR Ready' : 'QR Checkout Ready',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        parsedAmount > BigInt.zero ? '$parsedAmount SPORE' : '0 SPORE',
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _nfcReady ? 'NFC HCE + QR Ready' : 'QR Checkout Ready',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          if (_mode == _PosInputMode.items && _cartItemCount > 0)
+                            Text(
+                              '$_cartItemCount item${_cartItemCount == 1 ? '' : 's'} in cart',
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            total > BigInt.zero ? '$total SPORE' : '0 SPORE',
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                          if (total > BigInt.zero)
+                            IconButton(
+                              tooltip: 'Clear Order',
+                              icon: const Icon(Icons.close, size: 20),
+                              onPressed: _clearActiveOrder,
+                            ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                SegmentedButton<_PosInputMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: _PosInputMode.items,
+                      icon: Icon(Icons.grid_view_rounded),
+                      label: Text('Items'),
+                    ),
+                    ButtonSegment(
+                      value: _PosInputMode.keypad,
+                      icon: Icon(Icons.dialpad_rounded),
+                      label: Text('Keypad'),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (selection) {
+                    setState(() => _mode = selection.first);
+                  },
+                ),
+                const SizedBox(height: 12),
                 Expanded(
-                  child: GridView.count(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 1.9,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: const [
-                      '1', '2', '3',
-                      '4', '5', '6',
-                      '7', '8', '9',
-                      'C', '0', '⌫',
-                    ].map((label) {
-                      return FilledButton.tonal(
-                        onPressed: locked ? null : () => _onKeypadTap(label),
-                        child: Text(
-                          label,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      );
-                    }).toList(growable: false),
-                  ),
+                  child: _mode == _PosInputMode.items
+                      ? _buildCatalogGrid(locked)
+                      : _buildKeypadGrid(),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: !locked && parsedAmount > BigInt.zero
-                      ? _startCheckout
-                      : null,
+                  onPressed: total > BigInt.zero ? _startCheckout : null,
                   icon: Icon(_nfcReady ? Icons.contactless : Icons.qr_code_2),
                   label: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Text(
-                      'Charge • $currentNote',
+                      'Charge $total SPORE • $currentNote',
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -298,6 +464,114 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCatalogGrid(bool locked) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_cart.isNotEmpty)
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: _catalog.where((i) => (_cart[i.id] ?? 0) > 0).map((item) {
+                final qty = _cart[item.id]!;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InputChip(
+                    label: Text('${item.name} ×$qty'),
+                    onPressed: () => _decrementCatalogItem(item.id),
+                    onDeleted: () => _decrementCatalogItem(item.id),
+                  ),
+                );
+              }).toList(growable: false),
+            ),
+          ),
+        if (_cart.isNotEmpty) const SizedBox(height: 8),
+        Expanded(
+          child: GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.9,
+            ),
+            itemCount: _catalog.length,
+            itemBuilder: (context, index) {
+              final item = _catalog[index];
+              final qty = _cart[item.id] ?? 0;
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _addCatalogItem(item),
+                  onLongPress: locked ? null : () => _removeCatalogItem(item),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (qty > 0)
+                              Badge(label: Text('$qty')),
+                          ],
+                        ),
+                        Text(
+                          '${item.priceRaw} SPORE',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildKeypadGrid() {
+    return GridView.count(
+      crossAxisCount: 3,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.9,
+      physics: const NeverScrollableScrollPhysics(),
+      children: const [
+        '1', '2', '3',
+        '4', '5', '6',
+        '7', '8', '9',
+        'C', '0', '⌫',
+      ].map((label) {
+        return FilledButton.tonal(
+          onPressed: () => _onKeypadTap(label),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+      }).toList(growable: false),
     );
   }
 }
