@@ -37,7 +37,8 @@ android {
             if (keystorePropertiesFile.exists()) {
                 keyAlias keystoreProperties.getProperty("keyAlias")
                 keyPassword keystoreProperties.getProperty("keyPassword")
-                storeFile file(keystoreProperties.getProperty("storeFile"))
+                def storeFilePath = keystoreProperties.getProperty("storeFile")
+                storeFile storeFilePath ? file(storeFilePath) : null
                 storePassword keystoreProperties.getProperty("storePassword")
             }
         }
@@ -45,6 +46,9 @@ android {
 
     buildTypes {
         release {
+            if (System.getenv("CI") == "true" && !keystorePropertiesFile.exists()) {
+                throw new GradleException("Missing key.properties in CI release build")
+            }
             signingConfig = keystorePropertiesFile.exists()
                 ? signingConfigs.release
                 : signingConfigs.debug

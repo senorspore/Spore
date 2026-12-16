@@ -118,6 +118,33 @@ jobs:
             --release \
             --target-platform android-arm64
 
+      - name: Verify wallet APK release certificate
+        shell: bash
+        env:
+          SPORE_KEYSTORE_PASSWORD: ${{ secrets.SPORE_KEYSTORE_PASSWORD }}
+          SPORE_KEY_ALIAS: ${{ secrets.SPORE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          apk="apps/spore_wallet/build/app/outputs/flutter-apk/app-release.apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -n "$apksigner"
+
+          expected_cert="$RUNNER_TEMP/spore-release-cert.der"
+          keytool -exportcert \
+            -alias "$SPORE_KEY_ALIAS" \
+            -keystore apps/spore_wallet/android/app/spore-release.jks \
+            -storepass "$SPORE_KEYSTORE_PASSWORD" \
+            -file "$expected_cert"
+          expected_sha="$(sha256sum "$expected_cert" | cut -d ' ' -f 1)"
+          signer_output="$("$apksigner" verify --print-certs "$apk")"
+          actual_sha="$(printf '%s\n' "$signer_output" |
+            awk '/certificate SHA-256 digest:/ {print tolower($NF); exit}')"
+
+          if [[ -z "$actual_sha" || "$actual_sha" != "$expected_sha" ]]; then
+            echo "Wallet APK signature does not match the configured release keystore." >&2
+            exit 1
+          fi
+
       - name: Build Hunt arm64 APK
         working-directory: apps/spore_hunt
         run: |
