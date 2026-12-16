@@ -1,0 +1,62 @@
+name: Spore Protocol & Offline Integrity CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dart:
+    name: Dart protocol tests and analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Test protocol package
+        working-directory: packages/spore_protocol
+        run: |
+          dart pub get
+          dart test
+          dart analyze
+
+  rust:
+    name: Native proof-of-work tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test native proof of work
+        run: cargo test --manifest-path native/spore_pow/Cargo.toml
+
+  offline-manifests:
+    name: Offline Android manifest audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject INTERNET permission
+        run: |
+          python3 - <<'PY'
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+
+          android_name = "{http://schemas.android.com/apk/res/android}name"
+          manifests = glob.glob("apps/*/android/app/src/main/AndroidManifest.xml")
+          if not manifests:
+              sys.exit("No Android manifests found")
+
+          violations = []
+          for path in manifests:
+              root = ET.parse(path).getroot()
+              for permission in root.findall("uses-permission"):
+                  if permission.get(android_name) == "android.permission.INTERNET":
+                      violations.append(path)
+
+          if violations:
+              sys.exit("INTERNET permission found in: " + ", ".join(violations))
+          print(f"Checked {len(manifests)} Android manifests; no INTERNET permission.")
+          PY

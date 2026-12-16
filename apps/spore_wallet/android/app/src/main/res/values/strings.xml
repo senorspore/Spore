@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Spore Wallet</string>
+    <string name="spore_hce_service_description">Spore Wallet offline payment</string>
+    <string name="spore_hce_aid_group_description">Spore Wallet</string>
+</resources>
