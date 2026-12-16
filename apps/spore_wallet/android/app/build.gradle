@@ -9,6 +9,16 @@ def keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
+def storeFilePath = keystoreProperties.getProperty("storeFile")?.trim()
+def releaseStoreFile = storeFilePath ? file(storeFilePath) : null
+def releaseKeyAlias = keystoreProperties.getProperty("keyAlias")?.trim()
+def releaseKeyPassword = keystoreProperties.getProperty("keyPassword")
+def releaseStorePassword = keystoreProperties.getProperty("storePassword")
+def hasValidReleaseKeystore = keystorePropertiesFile.isFile() &&
+    releaseStoreFile?.isFile() &&
+    releaseKeyAlias &&
+    releaseKeyPassword &&
+    releaseStorePassword
 
 android {
     namespace = "org.spore.wallet"
@@ -34,22 +44,24 @@ android {
 
     signingConfigs {
         release {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias keystoreProperties.getProperty("keyAlias")
-                keyPassword keystoreProperties.getProperty("keyPassword")
-                def storeFilePath = keystoreProperties.getProperty("storeFile")
-                storeFile storeFilePath ? file(storeFilePath) : null
-                storePassword keystoreProperties.getProperty("storePassword")
+            if (hasValidReleaseKeystore) {
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
             }
         }
     }
 
     buildTypes {
         release {
-            if (System.getenv("CI") == "true" && !keystorePropertiesFile.exists()) {
-                throw new GradleException("Missing key.properties in CI release build")
+            if (System.getenv("CI")?.equalsIgnoreCase("true") && !hasValidReleaseKeystore) {
+                throw new GradleException("Missing or invalid wallet release keystore in CI")
             }
-            signingConfig = keystorePropertiesFile.exists()
+            if (keystorePropertiesFile.exists() && !hasValidReleaseKeystore) {
+                throw new GradleException("Invalid wallet release keystore configuration")
+            }
+            signingConfig = hasValidReleaseKeystore
                 ? signingConfigs.release
                 : signingConfigs.debug
             minifyEnabled false
