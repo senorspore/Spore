@@ -1,0 +1,11 @@
+[package]
+name = "spore_pow"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "spore_pow"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+blake2 = "0.10"
